@@ -1,0 +1,13 @@
+{
+  "bbox_west_south_east_north": [
+    67.045,
+    24.855,
+    67.125,
+    24.935
+  ],
+  "nodes": 10753,
+  "edges": 29460,
+  "network_type": "drive",
+  "source": "OpenStreetMap contributors via OSMnx 2.2.0",
+  "license": "ODbL 1.0"
+}

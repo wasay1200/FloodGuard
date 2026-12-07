@@ -1,0 +1,117 @@
+{
+  "note": "Landmark coordinates derived from the cached OSM graph.",
+  "landmarks": [
+    {
+      "id": "L01",
+      "name": "Shahrah-e-Faisal / Karsaz Road junction",
+      "lat": 24.874843,
+      "lon": 67.096258,
+      "basis": "OSM junction Shahrah-e-Faisal (Drigh Road) x Habib Ibrahim Rahimtoola Road (Karsaz Road)"
+    },
+    {
+      "id": "L02",
+      "name": "University Road / Kashmir Road junction",
+      "lat": 24.885229,
+      "lon": 67.057185,
+      "basis": "OSM junction University Road x Kashmir Road"
+    },
+    {
+      "id": "L03",
+      "name": "Shahrah-e-Faisal / Shahrah-e-Qaideen junction",
+      "lat": 24.859616,
+      "lon": 67.059758,
+      "basis": "OSM junction Shahrah-e-Faisal (Drigh Road) x Shahrah-e-Qaideen"
+    },
+    {
+      "id": "L04",
+      "name": "Shahrah-e-Faisal / Dr Mahmood Hussain Road junction",
+      "lat": 24.861825,
+      "lon": 67.068412,
+      "basis": "OSM junction Shahrah-e-Faisal (Drigh Road) x Dr Mahmood Hussain Road"
+    },
+    {
+      "id": "L05",
+      "name": "Shaheed-e-Millat / Tipu Sultan Road junction",
+      "lat": 24.871354,
+      "lon": 67.079611,
+      "basis": "OSM junction Shaheed e Millat Road x Tipu Sultan Road"
+    },
+    {
+      "id": "L06",
+      "name": "Shaheed-e-Millat / Siraj-ud-Daula Road junction",
+      "lat": 24.877834,
+      "lon": 67.067959,
+      "basis": "OSM junction Shaheed e Millat Road x Siraj Ud Daula Road"
+    },
+    {
+      "id": "L07",
+      "name": "Sir Shah Suleman Road / Karsaz Road junction",
+      "lat": 24.89276,
+      "lon": 67.083273,
+      "basis": "OSM junction Sir Shah Muhammad Suleman Road x Habib Ibrahim Rahimtoola Road (Karsaz Road)"
+    },
+    {
+      "id": "L08",
+      "name": "Stadium Road / Rashid Minhas Road junction",
+      "lat": 24.900669,
+      "lon": 67.11622,
+      "basis": "OSM junction Stadium Road x Rashid Minhas Road"
+    },
+    {
+      "id": "L09",
+      "name": "Karsaz Road / Ameer Khusro Road junction",
+      "lat": 24.888019,
+      "lon": 67.087221,
+      "basis": "OSM junction Habib Ibrahim Rahimtoola Road (Karsaz Road) x Ameer Khusro Road"
+    },
+    {
+      "id": "L10",
+      "name": "University Road / Stadium Road junction",
+      "lat": 24.888556,
+      "lon": 67.05984,
+      "basis": "OSM junction University Road x Stadium Road"
+    },
+    {
+      "id": "L11",
+      "name": "Siraj-ud-Daula / Dr Mahmood Hussain Road junction",
+      "lat": 24.873225,
+      "lon": 67.064536,
+      "basis": "OSM junction Siraj Ud Daula Road x Dr Mahmood Hussain Road"
+    },
+    {
+      "id": "L12",
+      "name": "Shahrah-e-Qaideen / Kashmir Road junction",
+      "lat": 24.870433,
+      "lon": 67.04763,
+      "basis": "OSM junction Shahrah-e-Qaideen x Kashmir Road"
+    },
+    {
+      "id": "L13",
+      "name": "NIPA Chowrangi (University Road / Rashid Minhas Road)",
+      "lat": 24.9177,
+      "lon": 67.0973,
+      "basis": "point; adjacent OSM roads: Exit to Rashid Minhas Road, Rashid Minhas Road, University Road"
+    },
+    {
+      "id": "L14",
+      "name": "Johar Chowrangi Road",
+      "lat": 24.921,
+      "lon": 67.118,
+      "basis": "point; adjacent OSM roads: Johar Chowrangi Road, Sheesha Road"
+    },
+    {
+      "id": "L15",
+      "name": "Allama Shabbir Ahmed Usmani Road (north)",
+      "lat": 24.931002,
+      "lon": 67.099863,
+      "basis": "OSM node on Allama Shabbir Ahmed Usmani Road"
+    },
+    {
+      "id": "L16",
+      "name": "Umrao Tariq Road (Gulshan-e-Iqbal)",
+      "lat": 24.91359,
+      "lon": 67.086015,
+      "basis": "OSM node on Umrao Tariq Road"
+    }
+  ]
+}
