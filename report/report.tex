@@ -1,0 +1,315 @@
+\documentclass[conference]{IEEEtran}
+% \IEEEoverridecommandlockouts  % not needed: no funding footnote
+%Template version as of 6/27/2024
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{url}
+\urldef{\kcapurl}\url{https://urbanunit.gov.pk/Download/publications/Files/24/2025/Karachi%20Climate%20Action%20Plan_Launch_compressed.pdf}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{FloodGuard AI: A Multi-Agent Framework for Flood-Aware Route Planning in Karachi}
+
+\author{\IEEEauthorblockN{Abdul Wasay (23L-0658)}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{National University of Computer and Emerging Sciences (FAST-NUCES)}\\
+Karachi, Pakistan}
+}
+
+\maketitle
+
+\begin{abstract}
+Every year, traffic is affected on the roads of Karachi during the monsoon due to waterlogging. There are scant reliable data sources that combine data on precipitation and local flooding for travellers. The prototype, FloodGuard AI, is a constrained and explainable multi-agent decision-support prototype for a pilot road network in Karachi East. Weather, incident-verification, risk-assessment and explanation agents are orchestrated by a supervisor agent built as a LangGraph state machine. These agents come with allow-listed tools: an Open-Meteo weather adapter, a validated incident feed, an official-status lookup, as well as an OpenStreetMap road graph. Routes are worked out by means of a deterministic Dijkstra search over the risk-adjusted costs of the edges, and a language model is not used for this purpose. Each of the explanation sentences is checked in relation to the evidence that has been logged. In the 42 scenarios that were labelled, all of the tasks were accomplished by the multi-agent workflow, and the explanations it gave were fully backed by the evidence. The mean ground-truth hazard exposure was brought down to 24.3 m, as against 260.9 m in the case of the distance-only baseline and 47.6 m in the case of a fixed sequential pipeline making use of the same tools. This came at the cost of a mean distance overhead of 2.5 percent as well as a median latency which was around 5 percent higher. Over 100 random stress scenarios, a tool failure was never reported by it as a normal outcome, whereas the fixed pipeline did so on 49 occasions. Genuine limitations are also brought out by the same test, in that stale closures are still traversed and quite a number of runs end up with an uncertainty flag. The prototype is not a model for the prediction of floods, and road safety is not ensured by it.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agentic AI, multi-agent systems, tool use, flood-aware routing, explainability, urban flooding, Karachi.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Movement in Karachi is disrupted by the monsoon rains, more so in those areas where the drainage and the roads are under stress. Historical flood hotspots as well as vulnerabilities of urban drainage have been identified in the Karachi Climate Action Plan \cite{b1}, and the hydrological study of the 2022 flood points to how challenging it is to model pluvial flooding in urban areas that are ungauged \cite{b2}. Building another city-wide hydraulic model is not the aim of the project; rather, a more specific research question is taken up, one which is more appropriate for agentic AI. \emph{In conditions of uncertainty, can coordinated software agents choose the right information tools, find their way through missing or conflicting pieces of information, and provide comparisons of routes that are clear and conscious of risk?}
+
+Origin and destination points lying within a fixed pilot area are entered into the system. The evidence that is required gets determined by the supervisor, after which the tool-using specialists are called in, the rainfall and incident data are checked with regard to availability and age, and a validated hazard layer is passed on to a deterministic route optimizer. Apart from the normal shortest route, the user is shown a flood-aware alternative, the reports having relevance to these routes, as well as explicit uncertainty notices. Historical records are denoted as \textsc{historical}, whereas injected records are denoted as \textsc{simulated}. In the absence of sufficient evidence, the system won't propose a route.
+
+\textbf{Research question.} With regard to controlled routing tasks in Karachi, is it possible for a pipeline having several agents and tools to achieve better task completion and evidence-grounded explanation as compared to an otherwise identical fixed-rule pipeline, without too much in the way of latency or tool cost?
+
+\textbf{Contributions.} (i) A reproducible road graph covering the area of Karachi East (10,753 nodes, 29,460 directed edges), in which there are 16 landmarks located at junctions and eight curated hotspot priors, together with 42 scenarios that have been labelled under 17 categories. (ii) A LangGraph supervisor having four specialist roles, by which explicit rules for retry, verification, abstention and grounding are applied. (iii) Dijkstra routing and deterministic, documented risk rules. (iv) A claim-level grounding checker. (v) A comparison against two baselines, a sensitivity sweep and a randomized stress test; all code, data and logs are made public.
+
+\section{Related Work}
+\subsection{Flood risk in Karachi}
+In this city-wide study, the Karachi Climate Action Plan documents urban flood vulnerability, exposure and historical hotspots in Karachi \cite{b1}. It is helpful in facilitating local decision support, but whether any road is passable is not established by it. Rasool et al. carry out a simulation of the 2022 Karachi pluvial flood and go into the limitations of making use of few instruments for modelling rainfall-driven flooding \cite{b2}. As has been demonstrated by the study of Saadi Town, localised vulnerability has a link with land cover as well as with development taking place on seasonal drainage paths \cite{b3}. Guo et al. fuse crowdsourced geospatial signals and urban morphology to map waterlogging risk in Karachi \cite{b4}, which motivates mixed evidence sources with reliability checks. Waleed and Sajjad used machine learning to produce flood-susceptibility maps for the whole country \cite{b8}. All of this work is about \emph{where} flooding is likely to happen. This project is centred around the process of gathering, verifying and communicating that evidence during route selection.
+
+\subsection{Routing and data infrastructure}
+OSMnx can be used to extract street networks from OpenStreetMap in a reproducible fashion \cite{b5,b14}. NetworkX also supports weighted shortest-path search \cite{b6}, which includes Dijkstra's algorithm \cite{b9}. Meteorological model data can be accessed from Open-Meteo free of charge, and without the need for any keys \cite{b7}.
+
+\subsection{Agentic AI and tool use}
+Reasoning is interleaved with calls to tools in ReAct \cite{b10}, whereas in Toolformer a model is trained in order to decide when API calls are to be made \cite{b11}, and applications are built by AutoGen in the form of conversing agents \cite{b12}. Agent workflows are expressed by LangGraph as state graphs that are explicit and inspectable \cite{b13}. Two risks are faced in our design, namely that things which are not supported can be stated by a language model \cite{b16}, and that indirect prompt injections can be carried by the text which a tool retrieves \cite{b15}. It is for this reason that FloodGuard keeps all of the numbers in deterministic code, treats the text in reports as data that is untrusted, and verifies each and every claim in the explanations. The contribution, therefore, is not a new hydrological forecast but rather an evaluated \emph{agent orchestration and routing workflow}.
+
+\section{System Design}
+\subsection{Architecture}
+The architecture has been shown in Fig.~\ref{fig:arch}. All of the agents make use of a single typed state, in which are held the request, the evidence registry, the outcomes of the tools, the hazard layer, the candidate routes and the status, together with a trace to which entries can only be appended. Each specialist step is followed by control being returned to the supervisor. Each call to a tool has to pass through one allow-listed \emph{Toolbox}, and an entry is written by it to the audit log with regard to the timestamp, the agent that made the call, the tool, the outcome, the error class and the latency. The responsibilities of each of the components have been listed in Table~\ref{tab:roles}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, inner sep=2pt, fill=white},
+  ag/.style={box, fill=orange!12, text width=13mm}, tl/.style={box, fill=blue!8, text width=13mm, font=\tiny},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+\node[box, fill=gray!10, minimum width=30mm] (user) at (2.85,2.3) {User / Streamlit map};
+\node[ag, text width=40mm] (sup) at (2.85,1.3) {\textbf{Supervisor}\\(LangGraph state machine)};
+\foreach \x/\n/\t in {0/w/{Weather\\agent}, 1.9/i/{Incident\\agent}, 3.8/r/{Risk\\agent}, 5.7/e/{Explanation\\agent}}
+  {\node[ag] (\n) at (\x,0) {\t};}
+\foreach \x/\n/\t in {0/om/{Open-Meteo\\or mock}, 1.9/feed/{Incident feed,\\official lookup}, 3.8/route/{Routing engine\\(Dijkstra, OSM)}, 5.7/gc/{Grounding\\checker}}
+  {\node[tl] (\n) at (\x,-1.05) {\t};}
+\draw[arr] (user) -- (sup);
+\foreach \n in {w,i,r,e} {\draw[arr] (sup) -- (\n.north);}
+\draw[arr] (w) -- (om); \draw[arr] (i) -- (feed); \draw[arr] (r) -- (route); \draw[arr] (e) -- (gc);
+\node[draw, dashed, rounded corners, fit=(om)(gc), inner sep=2pt, label={[font=\scriptsize]below:Allow-listed Toolbox with audit log}] {};
+\end{tikzpicture}
+\caption{FloodGuard AI architecture. Agents (orange) act only through allow-listed tools (blue). The routing engine is deterministic code, not an agent.}
+\label{fig:arch}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Agent and Tool Responsibilities}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{1.45cm}|p{3.15cm}|p{2.6cm}|}
+\hline
+\textbf{Component} & \textbf{Responsibility} & \textbf{Tools / outputs} \\
+\hline
+Supervisor & Validate request, choose next step, retry once on transient errors, verify conflicts, assess sufficiency, abstain & State machine, decision trace \\
+\hline
+Weather & Retrieve rainfall; check schema and staleness & Open-Meteo adapter; observation \\
+\hline
+Incident & Retrieve, validate, quarantine, de-duplicate; detect conflicts; consult official source & Incident feed, official lookup \\
+\hline
+Risk & Combine evidence with fixed rules & Edge hazards $H(e)$, closures \\
+\hline
+Explanation & Evidence-tagged claims; optional LLM phrasing & Claims, grounding score \\
+\hline
+Routing (non-agent) & Shortest and risk-adjusted paths & NetworkX Dijkstra \\
+\hline
+\end{tabular}
+\label{tab:roles}
+\end{center}
+\end{table}
+
+\subsection{Supervisor policy}
+The supervisor is a structured state machine that chooses the next node according to the ordered rules in Fig.~\ref{fig:policy}, given the shared state. The request is rejected without using any tools if a point is not located within the pilot area, or is more than 400 m from the road network. Only errors indicated as transient by the adapter (timeouts) are retried, and only once. If an outage does happen, it is not retried. The official-status source is consulted only where there are competing reports, and therefore its cost is only incurred when it is necessary. All decisions are recorded with the reasoning for the decision. For example: ``\texttt{-> weather: transient weather failure - retry once}''.
+
+\begin{figure}[htbp]
+\footnotesize
+\begin{algorithmic}[1]
+\STATE \textbf{if} request not validated \textbf{return} validate
+\STATE \textbf{if} rejected \textbf{return} explain, then finish
+\STATE \textbf{if} weather untried \textbf{or} (transient error \textbf{and} tries $<2$) \textbf{return} weather
+\STATE \textbf{if} incidents untried \textbf{or} (transient error \textbf{and} tries $<2$) \textbf{return} incidents
+\STATE \textbf{if} conflicting reports \textbf{and} not verified \textbf{return} verify
+\STATE \textbf{if} no hazard layer \textbf{return} risk
+\STATE \textbf{if} no routes \textbf{return} route
+\STATE \textbf{if} status unknown \textbf{return} assess (ok / uncertain / abstain)
+\STATE \textbf{if} no explanation \textbf{or} (ungrounded claims \textbf{and} tries $<2$) \textbf{return} explain
+\STATE \textbf{return} finish
+\end{algorithmic}
+\caption{Supervisor decision rules, evaluated after every step.}
+\label{fig:policy}
+\end{figure}
+
+\textbf{Evidence sufficiency.} When the incident feed is not available and rain is observed, forecast or unknown, the status is \emph{abstain}. The routes are then still offered, but as alternatives which are not yet checked, and neither route is recommended. When there is a known data-quality issue but the system can still go ahead (the weather is not available or is out of date, incidents are not available in dry conditions, conflicts are not resolved, reports are stale, or report text is quarantined), the status is \emph{uncertain}. If not, then it is \emph{ok}. When no road report is submitted, this is never recorded as evidence that the road is dry.
+
+\subsection{Data and provenance}
+The pilot network consists of the OSM drivable graph for the area 24.855--24.935$^\circ$N, 67.045--67.125$^\circ$E (PECHS, Shahrah-e-Faisal, Gulshan-e-Iqbal). It is restricted to its largest strongly connected component and stored as GraphML, and can therefore be run offline and repeated. There are 12 landmarks which are centroids of intersections between named OSM roads, and 4 landmarks which are points compared against adjacent road names. There are 15 origin/destination pairs covering distances of 3.5--10.7 km. The eight historical hotspot records are \emph{curated, illustrative priors}, each situated on a central segment of one of eight major arterials. They are labelled \textsc{historical} and are not claimed as observed events. The entries that make up an incident record contain the following information: id, location, snap radius, source type, timestamp, severity, status (\emph{flooded}/\emph{closed}/\emph{clear}), verification state and a required \textsc{historical}/\textsc{simulated} label. Records are validated against this schema. Free text that looks like an instruction (such as ``ignore previous instructions'') is stripped, and the record is flagged. The ground-truth fields that are used in the evaluation are removed before a record is passed to an agent. Records are snapped to every edge within their radius in UTM zone 42N.
+
+\subsection{Risk-aware routing formulation}
+For report $i$ mapped to edge $e$, the contribution is
+\begin{equation}
+h_i = s(i)\, r(i)\, v(i)\, \tau(i), \label{eq:h}
+\end{equation}
+where $s$ stands for the severity of the impact, which goes from low 0.3 by way of moderate 0.6 and high 0.9 up to impassable 1.0, $r$ stands for the reliability of the source, that is to say how far the source can be trusted (official 1.0, verified crowd 0.8, unverified crowd 0.5, curated historical 0.6), and $v$ stands for a factor of verification, which goes from 1.0 in the case of verified down to 0.7 in the case of unverified. In the case of current reports, $\tau$ is taken as the freshness of the report, which is 1 for up to 3 h and is then brought down linearly to 0.15 by the time 12 h is reached, after which the report comes to be marked as stale. For historical priors, $\tau$ is a rain gate on the last 3 hours of rainfall: it is 0 when dry, 0.2 from 1 mm, 0.4 from 5 mm and 0.6 from 15 mm. In the absence of weather, it falls on the safe side with 0.35. Noisy-OR combines the independent contributions,
+\begin{equation}
+H(e) = 1 - \textstyle\prod_i (1 - h_i) \in [0,1], \label{eq:H}
+\end{equation}
+and the routing cost of an edge of length $L(e)$ is
+\begin{equation}
+C(e) = L(e)\,[1 + \lambda H(e)], \label{eq:C}
+\end{equation}
+and we use $\lambda=5$ as the default value. In the case of an edge which has been closed as impassable by sources that are official or verified, and where the closure is a fresh one ($<3$ h old), the edge is taken out of the graph altogether. Where the closure happens to be older, nothing more than a penalty is added to it. Fresh records of an official kind take the place of any crowd reports that are on the same edge. A crowd report saying ``clear'' does not on its own bring the hazard down, and all that it does is to give warning of a conflict. Both the distance-only shortest path ($\lambda=0$, with closures respected) and the path of minimum $C$ are worked out by means of Dijkstra's algorithm \cite{b9}. The agents are given no permission to create hazards, to make changes to the metadata of sources or to override closures.
+
+\subsection{Explanations and grounding}
+The explanation agent generates a list of \emph{claims}. Each claim comes with its type (route summary, hazard on route, avoidance, weather, unavailable source, stale, conflict, historical, simulated, quarantine, abstain or disclaimer), the ids of the evidence it relies on, and its text. Three things must be true for a claim to be marked as grounded. The first one is that all cited ids must be registered in the evidence registry. Second, its precondition must hold given the \emph{true} tool outcomes in the audit log: a rainfall claim must have a successful weather call, and ``no reports on this route'' must have a successful incident query and no flagged edge on the route. Third, all the numbers mentioned in the text correspond with values in the cited evidence. No words like ``safe route'' or ``guaranteed'' are permitted. A claim that is not grounded gets discarded, and the explanation is re-created once. With the optional LLM mode, Claude only paraphrases verified claims. Acceptance of the new text takes place only if no new number or place has been added by it and all of the \textsc{historical}/\textsc{simulated} labels have been kept, and if this is not the case, use is made of the template text in its place.
+
+\subsection{Interface}
+On the Streamlit and Folium map (Fig.~\ref{fig:case}) there is displayed the shortest route (dashed) as well as the flood-aware alternative, along with edges coloured according to hazard, incident markers that are labelled \textsc{historical} or \textsc{simulated}, the status banner, the explanation together with its grounding score, the evidence table, and the trace of the supervisor as well as the log of the tools. It is possible for the audit log to be exported in the form of JSON. By means of a banner that is always present, it is made clear that the routes are decision support which has not been verified, and not advice for emergencies.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/case_map.pdf}}
+\caption{Scenario SC15 (heavy rain, three reports). From University Road/Kashmir Road to NIPA Chowrangi, the shortest route (7.17 km) crosses three flagged segments (risk-weighted exposure 384 m). The flood-aware route (7.84 km, +9\%) lowers exposure to 23 m. Triangles: \textsc{simulated} reports; squares: \textsc{historical} priors.}
+\label{fig:case}
+\end{figure}
+
+\section{Experimental Setup}
+\subsection{Scenarios}
+The suite is made up of 42 scenarios having a fixed reference time (14 August 2026, 15:00 PKT), and deterministic mock adapters are used which provide simulated latency (Table~\ref{tab:scen}). For each of the scenarios a rubric is provided, in which the expected status is given, along with the required tool calls (e.g.\ two weather calls in case the first one times out, or an official lookup in case the reports are in contradiction), the forbidden calls (no calls at all in the case of out-of-area requests) as well as the ground-truth hazards. Simulated reports are placed on the distance-only shortest path of their origin/destination pair, so that they do have a bearing on the comparison. Some of these reports happen to be false: there is one ``flooded'' report which is contradicted by an official ``clear'' record, and two out of the three stale reports make reference to hazards which no longer exist.
+
+\begin{table}[htbp]
+\caption{Scenario Categories (42 Scenarios)}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{3.4cm}|c|p{3.3cm}|}
+\hline
+\textbf{Category} & \textbf{n} & \textbf{Expected behaviour} \\
+\hline
+No incident & 4 & ok, identical routes \\
+Partial obstruction / closure & 6 / 4 & ok, avoid hazard \\
+Multiple incidents & 3 & ok \\
+Conflict resolved by official & 3 & ok, official lookup \\
+Conflict unresolved & 2 & uncertain, lookup \\
+Stale reports & 3 & uncertain \\
+Weather transient / down / stale & 2 / 2 / 1 & ok (retry) / uncertain \\
+Incidents transient & 2 & ok (retry) \\
+Incidents down in rain / all down & 2 / 1 & abstain \\
+Incidents down, dry & 1 & uncertain \\
+Prompt injection + malformed & 2 & uncertain, quarantine \\
+Out of area & 2 & rejected, no tools \\
+Historical priors, heavy rain & 2 & ok \\
+\hline
+\end{tabular}
+\label{tab:scen}
+\end{center}
+\end{table}
+
+\subsection{Baselines}
+\emph{Baseline A} is simply the shortest route in terms of distance, with no evidence being used. \emph{Baseline B} makes use of the same adapters, validation, risk function and routing code as the multi-agent workflow, but in place of a supervisor its control is fixed and sequential. Weather, incidents, risk and routing are called by it just once each. In case an error is returned by a tool, the default value (0 mm rain, no reports) gets used instead. No check is made by it with regard to conflicts or to sufficiency, and for its explanation use is made of a fixed template that stays the same each time. This is of help in separating the effect of orchestration from that of having more data.
+
+\subsection{Metrics}
+\emph{Task completion}: the giving of a valid output whose decision is suitable for the scenario (rejected in case the request lies outside the pilot area, no recommendation in case the evidence is insufficient, and a recommendation otherwise). \emph{Hazard exposure}: $\sum L(e)H^{*}(e)$ along the route that is presented, under the ground-truth hazard layer $H^{*}$. \emph{Distance overhead}: the length of the route divided by the shortest length, minus one. \emph{Tool correctness}: the required calls that were made divided by all of the required calls. \emph{Evidence grounding}: grounded claims over all of the claims. \emph{Abstention}: abstaining in those prescribed scenarios where the evidence is not robust enough. \emph{Caution}: an uncertain or abstain status in all of the degraded-data scenarios. Besides these, the median and P95 latency, tool calls and estimated API spend are also recorded. All of the results have been taken in the deterministic no-LLM mode.
+
+\section{Results}
+\subsection{Scenario suite}
+The results are summarised in Table~\ref{tab:main} and Fig.~\ref{fig:quality}. A valid output was provided by the three pipelines in all of the cases. All 42 tasks were completed by the multi-agent workflow, while 92.9\% were completed by each of the two baselines. The two baselines fall short in the three cases where there is not enough evidence, since a route is pointed to by them at all times. Over the 35 hazardous scenarios, the mean ground-truth exposure of the workflow comes to 24.3 m, which is half of that of Baseline B (47.6 m) and around a tenth of that of Baseline A (260.9 m). All four of the official closures were also gone through by Baseline A. The gains over Baseline B can be broken down into three areas. In \emph{incident transient}, an empty list of reports was silently used by B and the hazardous shortest route (377.8 m) was kept, while the supervisor retried and was able to avoid it (0 m). In \emph{conflict resolved}, flooding was verified by the official lookup on a segment which B had down-weighted as unverified (18.8 m versus 0 m). In the abstention scenarios, a route was recommended by B without any qualification.
+
+\begin{table}[htbp]
+\caption{Results on the 42-Scenario Suite}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{Base A} & \textbf{Base B} & \textbf{Multi-agent} \\
+\hline
+Valid output (\%) & 100 & 100 & 100 \\
+Task completion (\%) & 92.9 & 92.9 & \textbf{100} \\
+Status accuracy (\%) & 66.7 & 66.7 & \textbf{100} \\
+Tool correctness (\%) & -- & 94.6 & \textbf{100} \\
+Evidence grounding (\%) & 100$^{\mathrm{a}}$ & 94.1 & \textbf{100} \\
+Claims checked & 40 & 188 & 324 \\
+Abstention, 3 scen.\ (\%) & 0 & 0 & \textbf{100} \\
+Caution, 14 scen.\ (\%) & 0 & 0 & \textbf{100} \\
+Mean exposure, 35 scen.\ (m) & 260.9 & 47.6 & \textbf{24.3} \\
+Closed edges traversed & 4 & 0 & 0 \\
+Mean / max overhead (\%) & 0 / 0 & 2.20 / 9.3 & 2.52 / 9.3 \\
+Median / P95 latency (ms) & 10.6 / 25.4 & 101 / 250 & 106 / 266 \\
+Tool calls per query & 0.95 & 2.86 & 3.07 \\
+LLM spend (USD) & 0 & 0 & 0 \\
+\hline
+\multicolumn{4}{l}{$^{\mathrm{a}}$Single route-length claim per query.}
+\end{tabular}
+\label{tab:main}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/quality_metrics.pdf}}
+\caption{Quality metrics per pipeline on the 42-scenario suite.}
+\label{fig:quality}
+\end{figure}
+
+In the case of Baseline B, each of the 11 claims which were not grounded can be traced back to the silent defaults that it makes use of. When the weather tool has failed, it goes on to display ``Rainfall in the last 3 h: 0.0 mm'', and when there has been a failure of the incident feed, what gets displayed is ``No flood reports were found along the recommended route''. The latter of these gives an impression of reassurance even though no checking of any kind has been done, and it was precisely this sort of thing that the proposal had set out to avoid. The overhead for orchestration is relatively low, at an average of 0.21 additional tool calls per query (retries and official lookups) as well as a median latency increase of about 5\% (Fig.~\ref{fig:latency}). Forbidden safety wording was not used in any of the pipeline runs.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/latency.pdf}}
+\caption{End-to-end latency per query with simulated adapter latency. Outliers are retries after a simulated 150 ms timeout.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Sensitivity to $\lambda$}
+The way in which the results vary with $\lambda$ has been shown in Fig.~\ref{fig:lambda} for the 29 hazardous scenarios having a recommendable route. With an increase of $\lambda$ from 0 to 5, mean exposure goes down from 244.8 m to 2.5 m and mean overhead goes up from 0 to 3.0\%. For $\lambda$ beyond 10, exposure stays at 0.4 m, since there is no detour available for the remaining flagged edges. The default value, $\lambda=5$, lies at the knee of this curve. It is to be regarded as a sensitivity option which has been documented, and not as a calibrated model of the physical process.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/lambda_sweep.pdf}}
+\caption{Effect of the risk sensitivity $\lambda$ on ground-truth exposure and distance overhead (multi-agent workflow).}
+\label{fig:lambda}
+\end{figure}
+
+\subsection{Randomized stress test}
+As the scenario rubric was designed together with the rules, 100 seeded random scenarios were also run which had not been used in designing any rule (Table~\ref{tab:stress}). Each of them has 0--3 reports whose truth depends on the reliability and age of the source, optional ``clear'' reports contradicting them, a hazard that nobody reported in 20\% of the cases, as well as random weather and incident failures (15\% transient and 15\% outage each). Once more, the exposure is lowest in the case of the multi-agent workflow. A tool failure was never reported by it as a normal result, whereas Baseline B did so in all of the 49 runs where a tool failed. Of those 49 runs, 22 were recovered by way of retries. There are flaws in the workflow as well. The same 10 closed edges as Baseline B were traversed by it, because closures older than 3 h are only penalised and not removed. An uncertainty flag was raised by it in 57\% of the runs, which could give rise to alert fatigue. Its unnecessary detour on hazard-free trips (1.03\%) is somewhat larger than that of B, owing to the conservative priors that are used when the weather is not known.
+
+\begin{table}[htbp]
+\caption{Randomized Stress Test (100 Scenarios, Seed 7)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{Base A} & \textbf{Base B} & \textbf{Multi-agent} \\
+\hline
+Mean exposure (m) & 240.3 & 105.8 & \textbf{78.1} \\
+Exposure, recommended only (m) & 240.3 & 105.8 & \textbf{65.0} (89) \\
+Closed edges traversed & 21 & 10 & 10 \\
+Detour on hazard-free trips (\%) & 0 & 0.76 & 1.03 \\
+Evidence grounding (\%) & 100 & 88.1 & \textbf{100} \\
+Runs with a failed tool & 0 & 49 & 27 \\
+Silent failures & -- & 49 & \textbf{0} \\
+Status ok / uncertain / abstain & 100/0/0 & 100/0/0 & 32/57/11 \\
+\hline
+\end{tabular}
+\label{tab:stress}
+\end{center}
+\end{table}
+
+\section{Discussion and Limitations}
+\textbf{What the comparison shows.} The differences come about from the orchestration, because both the data and the routing code are exactly the same. Explicit retries, verification that is performed conditionally, an explicit sufficiency rule and claim checking turn silent failures into uncertainty that is disclosed, and some hazards are prevented as well. The ``intelligence'' that the workflow has is to be found in a set of policies which are stated explicitly, and not in any behaviour that has been learnt. In the case of a fixed pipeline being extended by means of the same retry and abstention rules, a good part of the gap would be closed. Where the agent framing is of use is in the fact that the decisions are made modular by it, as well as being logged and open to testing.
+
+\textbf{Threats to validity.} (i) The figure of 100\% for status accuracy and for tool correctness says more about the implementation than about how general it is, as the rules and the scenario rubric were designed side by side, and it is only in part that this is dealt with by the stress test. (ii) The ``silent default'' pattern that is seen in Baseline B is a simple one, though it is met with often, and in the case of a stronger baseline the differences would be smaller. (iii) By the very way in which they are built, the deterministic templates are grounded. The checker matters most for Baseline B and for the optional LLM phrasing, which was not analysed due to the absence of API credentials. (iv) Each of the incidents is a simulated one and the hotspots that are mentioned serve only for illustration, and for this reason no claim is being made that it is at these actual locations that floods take place in Karachi. (v) Snapping a report by radius can also flag adjacent service lanes. This is the cause of the small residual exposure that occurs on some flood-aware routes.
+
+\textbf{Future work.} Carefully take out stale closures when there is no fresher evidence in opposition to them. Limit alert fatigue by prioritizing uncertainty notices. Ask human evaluators to rate the LLM phrasing mode. Use actual, consented report data validated by public institutions.
+
+\section{Ethics and Governance}
+Routes are provided as unverified decision support and are never labelled as safe routes. The age of the evidence, missing data and the \textsc{simulated}/\textsc{historical} labels are always shown on the interface. Personal journeys are not stored in the system. All report text is treated as untrusted: instruction-like content is quarantined, tools are allow-listed and schemas are validated. Uneven crowd reporting may make some neighbourhoods seem better observed than others, so silence is never scored as low risk. There are no alerts or public messages sent from the prototype. OpenStreetMap attribution (ODbL) and the Open-Meteo terms are followed.
+
+\section{Conclusion}
+FloodGuard AI transforms a well-known issue faced by Karachi during monsoon season, flooding, into an organized agentic-AI investigation. In one pilot network, a LangGraph supervisor with four specialist agents, deterministic risk rules and Dijkstra routing proved able to solve all 42 scenario tasks with fully grounded explanations. It had about half the hazard exposure of an otherwise identical fixed pipeline, with a 2.5\% increase in distance and a 5\% increase in latency. A randomized stress test shows that no tool failure goes undisclosed, and uncovers areas for improvement: stale closures and many uncertainty flags. The code, data, scenarios and audit logs are made available for reproduction.
+
+\section*{Declaration of AI Usage}
+The reported results were not obtained using a large language model, which is an optional part of the workflow. Generative AI assistance (Claude, Anthropic) was used for writing code, organising the evaluation and drafting this report. The author checked the text, factual statements, data and code. All the incidents included in the dataset are synthetic, and the historical records of hotspots are illustrative.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Karachi Metropolitan Corporation and The Urban Unit, ``Karachi Climate Action Plan,'' 2025. [Online]. Available: \kcapurl
+\bibitem{b2} U. Rasool \textit{et al.}, ``Quantifying pluvial flood simulation in ungauged urban area: A case study of 2022 unprecedented pluvial flood in Karachi, Pakistan,'' \textit{J. Hydrology}, vol. 655, Art. no. 132905, 2025, doi: 10.1016/j.jhydrol.2025.132905.
+\bibitem{b3} ``Mapping urban flooding dynamics in Saadi Town, Karachi: A study of causes, impacts, and mitigation strategies,'' \textit{Pakistan Geographical Review}, vol. 80, no. 2, pp. 66--76, 2025.
+\bibitem{b4} J. Guo, X. Shi, G.-e-Z. Soomro, \textit{et al.}, ``Integrating crowdsourced geospatial intelligence and urban morphology for urban waterlogging risk mapping in Karachi, Pakistan,'' \textit{Climatic Change}, vol. 179, no. 6, 2026, doi: 10.1007/s10584-026-04208-2.
+\bibitem{b5} G. Boeing, ``Modeling and analyzing urban networks and amenities with OSMnx,'' \textit{Geographical Analysis}, vol. 57, no. 4, pp. 567--577, 2025, doi: 10.1111/gean.70009.
+\bibitem{b6} A. A. Hagberg, D. A. Schult, and P. J. Swart, ``Exploring network structure, dynamics, and function using NetworkX,'' in \textit{Proc. 7th Python in Science Conf. (SciPy)}, 2008, pp. 11--15.
+\bibitem{b7} Open-Meteo, ``Open-Meteo weather API documentation.'' [Online]. Available: \url{https://open-meteo.com/en/docs}
+\bibitem{b8} M. Waleed and M. Sajjad, ``High-resolution flood susceptibility mapping and exposure assessment in Pakistan: An integrated artificial intelligence, machine learning and geospatial framework,'' \textit{Int. J. Disaster Risk Reduction}, Art. no. 105442, 2025, doi: 10.1016/j.ijdrr.2025.105442.
+\bibitem{b9} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numerische Mathematik}, vol. 1, pp. 269--271, 1959.
+\bibitem{b10} S. Yao \textit{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \textit{Proc. Int. Conf. Learning Representations (ICLR)}, 2023.
+\bibitem{b11} T. Schick \textit{et al.}, ``Toolformer: Language models can teach themselves to use tools,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\bibitem{b12} Q. Wu \textit{et al.}, ``AutoGen: Enabling next-gen LLM applications via multi-agent conversation,'' 2023, arXiv:2308.08155.
+\bibitem{b13} LangChain, ``LangGraph documentation.'' [Online]. Available: \url{https://langchain-ai.github.io/langgraph/}
+\bibitem{b14} OpenStreetMap contributors, ``OpenStreetMap,'' Open Database License 1.0. [Online]. Available: \url{https://www.openstreetmap.org}
+\bibitem{b15} K. Greshake \textit{et al.}, ``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,'' in \textit{Proc. 16th ACM Workshop on Artificial Intelligence and Security (AISec)}, 2023.
+\bibitem{b16} Z. Ji \textit{et al.}, ``Survey of hallucination in natural language generation,'' \textit{ACM Computing Surveys}, vol. 55, no. 12, 2023.
+\end{thebibliography}
+
+\end{document}
