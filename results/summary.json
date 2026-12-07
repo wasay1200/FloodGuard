@@ -1,0 +1,557 @@
+{
+  "default_lambda": 5.0,
+  "llm": false,
+  "pipelines": {
+    "baseline_a": {
+      "scenarios": 42,
+      "valid_output_pct": 100,
+      "task_completion_pct": 92.9,
+      "status_accuracy_pct": 66.7,
+      "tool_correctness_pct": null,
+      "evidence_grounding_pct": 100.0,
+      "claims": 40,
+      "abstention_pct": 0,
+      "caution_pct": 0,
+      "mean_gt_exposure_m": 260.9,
+      "gt_hazard_m_total": 10617.2,
+      "closures_used": 4,
+      "mean_overhead_pct": 0.0,
+      "max_overhead_pct": 0.0,
+      "median_latency_ms": 10.6,
+      "p95_latency_ms": 25.4,
+      "mean_tool_calls": 0.95,
+      "llm_usd_total": 0.0,
+      "forbidden_wording_runs": 0
+    },
+    "baseline_b": {
+      "scenarios": 42,
+      "valid_output_pct": 100,
+      "task_completion_pct": 92.9,
+      "status_accuracy_pct": 66.7,
+      "tool_correctness_pct": 94.6,
+      "evidence_grounding_pct": 94.1,
+      "claims": 188,
+      "abstention_pct": 0,
+      "caution_pct": 0,
+      "mean_gt_exposure_m": 47.6,
+      "gt_hazard_m_total": 1856.0,
+      "closures_used": 0,
+      "mean_overhead_pct": 2.2,
+      "max_overhead_pct": 9.3,
+      "median_latency_ms": 101.0,
+      "p95_latency_ms": 249.5,
+      "mean_tool_calls": 2.86,
+      "llm_usd_total": 0.0,
+      "forbidden_wording_runs": 0
+    },
+    "agentic": {
+      "scenarios": 42,
+      "valid_output_pct": 100,
+      "task_completion_pct": 100,
+      "status_accuracy_pct": 100,
+      "tool_correctness_pct": 100.0,
+      "evidence_grounding_pct": 100.0,
+      "claims": 324,
+      "abstention_pct": 100,
+      "caution_pct": 100,
+      "mean_gt_exposure_m": 24.3,
+      "gt_hazard_m_total": 953.6,
+      "closures_used": 0,
+      "mean_overhead_pct": 2.52,
+      "max_overhead_pct": 9.3,
+      "median_latency_ms": 105.8,
+      "p95_latency_ms": 265.7,
+      "mean_tool_calls": 3.07,
+      "llm_usd_total": 0.0,
+      "forbidden_wording_runs": 0
+    }
+  },
+  "lambda_sweep": [
+    {
+      "lambda": 0.0,
+      "mean_gt_exposure_m": 244.8,
+      "mean_overhead_pct": 0.0,
+      "max_overhead_pct": 0.0,
+      "n": 29
+    },
+    {
+      "lambda": 1.0,
+      "mean_gt_exposure_m": 141.3,
+      "mean_overhead_pct": 0.36,
+      "max_overhead_pct": 1.62,
+      "n": 29
+    },
+    {
+      "lambda": 2.0,
+      "mean_gt_exposure_m": 50.1,
+      "mean_overhead_pct": 2.07,
+      "max_overhead_pct": 9.3,
+      "n": 29
+    },
+    {
+      "lambda": 5.0,
+      "mean_gt_exposure_m": 2.5,
+      "mean_overhead_pct": 3.03,
+      "max_overhead_pct": 9.3,
+      "n": 29
+    },
+    {
+      "lambda": 10.0,
+      "mean_gt_exposure_m": 0.4,
+      "mean_overhead_pct": 3.31,
+      "max_overhead_pct": 9.3,
+      "n": 29
+    },
+    {
+      "lambda": 20.0,
+      "mean_gt_exposure_m": 0.4,
+      "mean_overhead_pct": 3.53,
+      "max_overhead_pct": 9.3,
+      "n": 29
+    }
+  ],
+  "per_category": {
+    "no_incident": {
+      "baseline_a": {
+        "n": 4,
+        "done": 4,
+        "exp": 0.0,
+        "status": 4,
+        "claims": 4,
+        "g": 4
+      },
+      "baseline_b": {
+        "n": 4,
+        "done": 4,
+        "exp": 0.0,
+        "status": 4,
+        "claims": 16,
+        "g": 16
+      },
+      "agentic": {
+        "n": 4,
+        "done": 4,
+        "exp": 0.0,
+        "status": 4,
+        "claims": 16,
+        "g": 16
+      }
+    },
+    "partial_obstruction": {
+      "baseline_a": {
+        "n": 6,
+        "done": 6,
+        "exp": 2133.1,
+        "status": 6,
+        "claims": 6,
+        "g": 6
+      },
+      "baseline_b": {
+        "n": 6,
+        "done": 6,
+        "exp": 0.0,
+        "status": 6,
+        "claims": 30,
+        "g": 30
+      },
+      "agentic": {
+        "n": 6,
+        "done": 6,
+        "exp": 0.0,
+        "status": 6,
+        "claims": 54,
+        "g": 54
+      }
+    },
+    "closure": {
+      "baseline_a": {
+        "n": 4,
+        "done": 4,
+        "exp": 1252.4,
+        "status": 4,
+        "claims": 4,
+        "g": 4
+      },
+      "baseline_b": {
+        "n": 4,
+        "done": 4,
+        "exp": 0.0,
+        "status": 4,
+        "claims": 18,
+        "g": 18
+      },
+      "agentic": {
+        "n": 4,
+        "done": 4,
+        "exp": 0.0,
+        "status": 4,
+        "claims": 30,
+        "g": 30
+      }
+    },
+    "multi_incident": {
+      "baseline_a": {
+        "n": 3,
+        "done": 3,
+        "exp": 1057.1,
+        "status": 3,
+        "claims": 3,
+        "g": 3
+      },
+      "baseline_b": {
+        "n": 3,
+        "done": 3,
+        "exp": 59.0,
+        "status": 3,
+        "claims": 15,
+        "g": 15
+      },
+      "agentic": {
+        "n": 3,
+        "done": 3,
+        "exp": 59.0,
+        "status": 3,
+        "claims": 31,
+        "g": 31
+      }
+    },
+    "conflict_resolved": {
+      "baseline_a": {
+        "n": 3,
+        "done": 3,
+        "exp": 490.5,
+        "status": 3,
+        "claims": 3,
+        "g": 3
+      },
+      "baseline_b": {
+        "n": 3,
+        "done": 3,
+        "exp": 56.5,
+        "status": 3,
+        "claims": 15,
+        "g": 15
+      },
+      "agentic": {
+        "n": 3,
+        "done": 3,
+        "exp": 0.0,
+        "status": 3,
+        "claims": 27,
+        "g": 27
+      }
+    },
+    "conflict_unresolved": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 637.3,
+        "status": 0,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 10,
+        "g": 10
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 20,
+        "g": 20
+      }
+    },
+    "stale_data": {
+      "baseline_a": {
+        "n": 3,
+        "done": 3,
+        "exp": 78.9,
+        "status": 0,
+        "claims": 3,
+        "g": 3
+      },
+      "baseline_b": {
+        "n": 3,
+        "done": 3,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 15,
+        "g": 15
+      },
+      "agentic": {
+        "n": 3,
+        "done": 3,
+        "exp": 0.0,
+        "status": 3,
+        "claims": 26,
+        "g": 26
+      }
+    },
+    "weather_transient": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 657.0999999999999,
+        "status": 2,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 10,
+        "g": 8
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 18,
+        "g": 18
+      }
+    },
+    "weather_down": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 361.4,
+        "status": 0,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 10,
+        "g": 8
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 19,
+        "g": 19
+      }
+    },
+    "weather_stale": {
+      "baseline_a": {
+        "n": 1,
+        "done": 1,
+        "exp": 434.0,
+        "status": 0,
+        "claims": 1,
+        "g": 1
+      },
+      "baseline_b": {
+        "n": 1,
+        "done": 1,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 5,
+        "g": 5
+      },
+      "agentic": {
+        "n": 1,
+        "done": 1,
+        "exp": 0.0,
+        "status": 1,
+        "claims": 10,
+        "g": 10
+      }
+    },
+    "incident_transient": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 755.6999999999999,
+        "status": 2,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 755.6999999999999,
+        "status": 2,
+        "claims": 8,
+        "g": 6
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 14,
+        "g": 14
+      }
+    },
+    "incident_down_rain": {
+      "baseline_a": {
+        "n": 2,
+        "done": 0,
+        "exp": 618.1,
+        "status": 0,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 0,
+        "exp": 618.1,
+        "status": 0,
+        "claims": 8,
+        "g": 6
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 618.1,
+        "status": 2,
+        "claims": 10,
+        "g": 10
+      }
+    },
+    "incident_down_dry": {
+      "baseline_a": {
+        "n": 1,
+        "done": 1,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 1,
+        "g": 1
+      },
+      "baseline_b": {
+        "n": 1,
+        "done": 1,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 4,
+        "g": 3
+      },
+      "agentic": {
+        "n": 1,
+        "done": 1,
+        "exp": 0.0,
+        "status": 1,
+        "claims": 4,
+        "g": 4
+      }
+    },
+    "all_down": {
+      "baseline_a": {
+        "n": 1,
+        "done": 0,
+        "exp": 162.7,
+        "status": 0,
+        "claims": 1,
+        "g": 1
+      },
+      "baseline_b": {
+        "n": 1,
+        "done": 0,
+        "exp": 162.7,
+        "status": 0,
+        "claims": 4,
+        "g": 2
+      },
+      "agentic": {
+        "n": 1,
+        "done": 1,
+        "exp": 162.7,
+        "status": 1,
+        "claims": 5,
+        "g": 5
+      }
+    },
+    "prompt_injection": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 336.2,
+        "status": 0,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 0,
+        "claims": 10,
+        "g": 10
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 22,
+        "g": 22
+      }
+    },
+    "out_of_area": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 0,
+        "g": 0
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 0,
+        "g": 0
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 0.0,
+        "status": 2,
+        "claims": 4,
+        "g": 4
+      }
+    },
+    "historical_heavy_rain": {
+      "baseline_a": {
+        "n": 2,
+        "done": 2,
+        "exp": 157.6,
+        "status": 2,
+        "claims": 2,
+        "g": 2
+      },
+      "baseline_b": {
+        "n": 2,
+        "done": 2,
+        "exp": 12.3,
+        "status": 2,
+        "claims": 10,
+        "g": 10
+      },
+      "agentic": {
+        "n": 2,
+        "done": 2,
+        "exp": 12.3,
+        "status": 2,
+        "claims": 14,
+        "g": 14
+      }
+    }
+  }
+}

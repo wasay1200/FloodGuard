@@ -1,0 +1,53 @@
+{
+  "n": 100,
+  "seed": 7,
+  "pipelines": {
+    "baseline_a": {
+      "runs": 100,
+      "mean_gt_exposure_m": 240.3,
+      "mean_gt_exposure_recommended_m": 240.3,
+      "recommendations": 100,
+      "closures_used": 21,
+      "mean_unnecessary_detour_pct": 0.0,
+      "no_hazard_runs": 23,
+      "grounding_pct": 100.0,
+      "runs_with_tool_failure": 0,
+      "silent_failures": 0,
+      "status_counts": {
+        "ok": 100
+      }
+    },
+    "baseline_b": {
+      "runs": 100,
+      "mean_gt_exposure_m": 105.8,
+      "mean_gt_exposure_recommended_m": 105.8,
+      "recommendations": 100,
+      "closures_used": 10,
+      "mean_unnecessary_detour_pct": 0.76,
+      "no_hazard_runs": 23,
+      "grounding_pct": 88.1,
+      "runs_with_tool_failure": 49,
+      "silent_failures": 49,
+      "status_counts": {
+        "ok": 100
+      }
+    },
+    "agentic": {
+      "runs": 100,
+      "mean_gt_exposure_m": 78.1,
+      "mean_gt_exposure_recommended_m": 65.0,
+      "recommendations": 89,
+      "closures_used": 10,
+      "mean_unnecessary_detour_pct": 1.03,
+      "no_hazard_runs": 23,
+      "grounding_pct": 100.0,
+      "runs_with_tool_failure": 27,
+      "silent_failures": 0,
+      "status_counts": {
+        "uncertain": 57,
+        "ok": 32,
+        "abstain": 11
+      }
+    }
+  }
+}
